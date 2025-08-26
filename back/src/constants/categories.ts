@@ -1,5 +1,6 @@
 export const CATEGORY_MAPPING = {
-  '소설/시/희곡': '소설',
+  '소설/시/희곡': '소설/시/희곡',
+  '소설': '소설',
   '에세이': '에세이',
   '자기계발': '자기계발',
   '경제경영': '경영',
@@ -15,6 +16,7 @@ export const CATEGORY_MAPPING = {
 
 export const CATEGORY_ID_MAP = {
   '소설': 1,
+  '소설/시/희곡': 1,
   '에세이': 55889,
   '자기계발': 336,
   '경영': 170,
