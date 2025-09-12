@@ -115,13 +115,10 @@ export const fetchBestsellers = async (
       message: string;
       data: AladinApiResponse<AladinBookItem>;
     }>(
-      `/books/bestsellers?page=${page}&size=${size}${
-        categoryId ? `&categoryId=${categoryId}` : ""
+      `/books/bestsellers?page=${page}&size=${size}${categoryId ? `&categoryId=${categoryId}` : ""
       }`
     );
-    return response.data.data.item.map((item) =>
-      mapAladinItemToBookDetail(item)
-    );
+    return response.data?.data?.item?.map((item) => mapAladinItemToBookDetail(item)) || [];
   } catch (error) {
     console.error("Failed to fetch bestsellers:", error);
     throw error;
@@ -139,13 +136,10 @@ export const fetchNewBooks = async (
       message: string;
       data: AladinApiResponse<AladinBookItem>;
     }>(
-      `/books/newBooks?page=${page}&size=${size}${
-        categoryId ? `&categoryId=${categoryId}` : ""
+      `/books/newBooks?page=${page}&size=${size}${categoryId ? `&categoryId=${categoryId}` : ""
       }`
     );
-    return response.data.data.item.map((item) =>
-      mapAladinItemToBookDetail(item)
-    );
+    return response.data?.data?.item?.map((item) => mapAladinItemToBookDetail(item)) || [];
   } catch (error) {
     console.error("Failed to fetch new books:", error);
     throw error;
@@ -163,13 +157,10 @@ export const fetchSpecialNewBooks = async (
       message: string;
       data: AladinApiResponse<AladinBookItem>;
     }>(
-      `/books/specialNewBooks?page=${page}&size=${size}${
-        categoryId ? `&categoryId=${categoryId}` : ""
+      `/books/specialNewBooks?page=${page}&size=${size}${categoryId ? `&categoryId=${categoryId}` : ""
       }`
     );
-    return response.data.data.item.map((item) =>
-      mapAladinItemToBookDetail(item)
-    );
+    return response.data?.data?.item?.map((item) => mapAladinItemToBookDetail(item)) || [];
   } catch (error) {
     console.error("Failed to fetch special new books:", error);
     throw error;
