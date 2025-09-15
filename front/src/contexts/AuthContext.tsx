@@ -38,7 +38,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [currentUserProfile, setCurrentUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -47,7 +47,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const checkAuthStatus = () => {
     const token = localStorage.getItem('accessToken');
     const storedUserId = localStorage.getItem('userId');
-    
+
     if (token && storedUserId) {
       const newUserId = Number(storedUserId);
       setIsLoggedIn(true);
@@ -64,7 +64,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // 사용자 프로필 가져오기
   const fetchUserProfile = async () => {
     if (!userId) return;
-    
+
     try {
       setLoading(true);
       const response = await apiClient.get<{ user: UserProfile; message: string }>('/mypage/getProfile');
@@ -95,10 +95,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setUserId(null);
     setCurrentUserProfile(null);
     setError(null);
-    
+
     // 모든 React Query 캐시 초기화
     queryClient.clear();
-    
+
     // 특정 쿼리들 무효화
     queryClient.invalidateQueries({ queryKey: ['currentUserProfile'] });
     queryClient.invalidateQueries({ queryKey: ['allCommunities'] });
@@ -114,7 +114,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     queryClient.invalidateQueries({ queryKey: ['appliedCommunities'] });
     queryClient.invalidateQueries({ queryKey: ['participatingCommunities'] });
     queryClient.invalidateQueries({ queryKey: ['recruitingCommunities'] });
-    
+
     navigate('/');
   };
 
@@ -123,26 +123,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await apiClient.post('/auth/login', { email, password });
       const { token, userId: newUserId, message } = response.data;
-      
+
       localStorage.setItem('accessToken', token);
       localStorage.setItem('userId', newUserId.toString());
-      
+
       setIsLoggedIn(true);
       setUserId(newUserId);
-      
+
       // 프로필 가져오기
       await fetchUserProfile();
-      
+
       // 토스트는 각 페이지에서 처리하도록 제거
       // showToast(message, 'success');
       navigate('/');
       return true;
     } catch (err: any) {
       let errorMessage = '로그인 중 오류가 발생했습니다.';
-      
+
       if (err.response?.data?.errorMessage) {
         errorMessage = err.response.data.errorMessage;
       } else if (err.response?.data?.message) {
@@ -150,7 +150,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       } else if (err.message) {
         errorMessage = err.message;
       }
-      
+
       setError(errorMessage);
       // 에러 토스트는 각 페이지에서 처리하도록 제거
       // showToast(errorMessage, 'error');
