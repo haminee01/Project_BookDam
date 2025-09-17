@@ -1,10 +1,10 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { useToast } from '../hooks/useToast';
-import apiClient from '../api/apiClient';
-import type { UserProfile } from '../types/auth';
+import React, { createContext, useContext, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "../hooks/useToast";
+import apiClient from "../api/apiClient";
+import type { UserProfile } from "../types/auth";
 
 interface AuthContextType {
   isLoggedIn: boolean;
@@ -23,7 +23,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const useAuthContext = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuthContext must be used within an AuthProvider');
+    throw new Error("useAuthContext must be used within an AuthProvider");
   }
   return context;
 };
@@ -35,7 +35,8 @@ interface AuthProviderProps {
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userId, setUserId] = useState<number | null>(null);
-  const [currentUserProfile, setCurrentUserProfile] = useState<UserProfile | null>(null);
+  const [currentUserProfile, setCurrentUserProfile] =
+    useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,8 +46,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // 인증 상태 확인 함수
   const checkAuthStatus = () => {
-    const token = localStorage.getItem('accessToken');
-    const storedUserId = localStorage.getItem('userId');
+    const token = localStorage.getItem("accessToken");
+    const storedUserId = localStorage.getItem("userId");
 
     if (token && storedUserId) {
       const newUserId = Number(storedUserId);
@@ -67,12 +68,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     try {
       setLoading(true);
-      const response = await apiClient.get<{ user: UserProfile; message: string }>('/mypage/getProfile');
+      const response = await apiClient.get<{
+        user: UserProfile;
+        message: string;
+      }>("/mypage/getProfile");
       setCurrentUserProfile(response.data.user);
       setError(null);
     } catch (err) {
-      console.error('프로필 가져오기 실패:', err);
-      setError('프로필을 가져오는데 실패했습니다.');
+      console.error("프로필 가져오기 실패:", err);
+      setError("프로필을 가져오는데 실패했습니다.");
       // 프로필 가져오기 실패 시 로그아웃 처리
       clearAuthState();
     } finally {
@@ -89,8 +93,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // 인증 상태 초기화
   const clearAuthState = () => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('userId');
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("userId");
     setIsLoggedIn(false);
     setUserId(null);
     setCurrentUserProfile(null);
@@ -100,22 +104,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     queryClient.clear();
 
     // 특정 쿼리들 무효화
-    queryClient.invalidateQueries({ queryKey: ['currentUserProfile'] });
-    queryClient.invalidateQueries({ queryKey: ['allCommunities'] });
-    queryClient.invalidateQueries({ queryKey: ['bestsellers'] });
-    queryClient.invalidateQueries({ queryKey: ['newBooks'] });
-    queryClient.invalidateQueries({ queryKey: ['specialNewBooks'] });
-    queryClient.invalidateQueries({ queryKey: ['allPosts'] });
-    queryClient.invalidateQueries({ queryKey: ['teamPosts'] });
-    queryClient.invalidateQueries({ queryKey: ['myPosts'] });
-    queryClient.invalidateQueries({ queryKey: ['myComments'] });
-    queryClient.invalidateQueries({ queryKey: ['post'] });
-    queryClient.invalidateQueries({ queryKey: ['teamPost'] });
-    queryClient.invalidateQueries({ queryKey: ['appliedCommunities'] });
-    queryClient.invalidateQueries({ queryKey: ['participatingCommunities'] });
-    queryClient.invalidateQueries({ queryKey: ['recruitingCommunities'] });
+    queryClient.invalidateQueries({ queryKey: ["currentUserProfile"] });
+    queryClient.invalidateQueries({ queryKey: ["allCommunities"] });
+    queryClient.invalidateQueries({ queryKey: ["bestsellers"] });
+    queryClient.invalidateQueries({ queryKey: ["newBooks"] });
+    queryClient.invalidateQueries({ queryKey: ["specialNewBooks"] });
+    queryClient.invalidateQueries({ queryKey: ["allPosts"] });
+    queryClient.invalidateQueries({ queryKey: ["teamPosts"] });
+    queryClient.invalidateQueries({ queryKey: ["myPosts"] });
+    queryClient.invalidateQueries({ queryKey: ["myComments"] });
+    queryClient.invalidateQueries({ queryKey: ["post"] });
+    queryClient.invalidateQueries({ queryKey: ["teamPost"] });
+    queryClient.invalidateQueries({ queryKey: ["appliedCommunities"] });
+    queryClient.invalidateQueries({ queryKey: ["participatingCommunities"] });
+    queryClient.invalidateQueries({ queryKey: ["recruitingCommunities"] });
 
-    navigate('/');
+    navigate("/");
   };
 
   // 로그인 함수
@@ -124,24 +128,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setLoading(true);
       setError(null);
 
-      const response = await apiClient.post('/auth/login', { email, password });
+      const response = await apiClient.post("/auth/login", { email, password });
       const { token, userId: newUserId, message } = response.data;
 
-      localStorage.setItem('accessToken', token);
-      localStorage.setItem('userId', newUserId.toString());
+      localStorage.setItem("accessToken", token);
+      localStorage.setItem("userId", newUserId.toString());
 
       setIsLoggedIn(true);
       setUserId(newUserId);
 
-      // 프로필 가져오기
       await fetchUserProfile();
 
-      // 토스트는 각 페이지에서 처리하도록 제거
-      // showToast(message, 'success');
-      navigate('/');
+      navigate("/");
       return true;
     } catch (err: any) {
-      let errorMessage = '로그인 중 오류가 발생했습니다.';
+      let errorMessage = "로그인 중 오류가 발생했습니다.";
 
       if (err.response?.data?.errorMessage) {
         errorMessage = err.response.data.errorMessage;
@@ -151,10 +152,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         errorMessage = err.message;
       }
 
+      setLoading(false);
       setError(errorMessage);
-      // 에러 토스트는 각 페이지에서 처리하도록 제거
-      // showToast(errorMessage, 'error');
-      return false;
+      throw err;
     } finally {
       setLoading(false);
     }
@@ -185,8 +185,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       checkAuthStatus();
     };
 
-    window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
   }, []);
 
   const value: AuthContextType = {
@@ -201,9 +201,5 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     clearAuthState,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

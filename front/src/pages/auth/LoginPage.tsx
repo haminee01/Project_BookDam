@@ -8,11 +8,21 @@ import Button from "../../components/common/Button";
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const { login, loading } = useAuthContext();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    await login(email, password);
+    try {
+      await login(email, password);
+      setError(null);
+    } catch (err: any) {
+      if (err.response && err.response.data && err.response.data.message) {
+        setError(err.response.data.message);
+      } else {
+        setError("로그인에 실패했습니다. 다시 시도해주세요.");
+      }
+    }
   };
 
   return (
@@ -48,6 +58,9 @@ const LoginPage: React.FC = () => {
               className="w-full border border-gray-300 rounded px-4 py-2"
             />
           </div>
+          {error && (
+            <div className="text-red-500 text-sm text-center">{error}</div>
+          )}
           <Button type="submit" disabled={loading}>
             {loading ? "로그인 중..." : "로그인"}
           </Button>

@@ -165,7 +165,7 @@ const MyLibraryPage: React.FC = () => {
         {booksToDisplay.length > 0 ? (
           <BookGridDisplay
             books={booksToDisplay}
-            className="grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+            className="grid-cols-2 sm:grid-cols-3 gap-6"
             showDeleteButton={true}
             onDeleteFromMyLibrary={handleDeleteBook}
           />
