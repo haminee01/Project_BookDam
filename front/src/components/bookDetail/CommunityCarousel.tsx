@@ -1,9 +1,8 @@
 // src/components/bookDetail/CommunityCarousel.tsx
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../../hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "../common/Button";
 import ApplyToCommunityModal from "../modals/ApplyToCommunityModal";
 import { FaChevronLeft, FaChevronRight, FaUserFriends } from "react-icons/fa";
@@ -22,13 +21,29 @@ const CommunityCarousel: React.FC<CommunityCarouselProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const itemsPerPage = 3;
   const { currentUserProfile } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCommunityId, setSelectedCommunityId] = useState<string | null>(
     null
   );
   const [listError, setListError] = useState<string | null>(null);
+  const [itemsPerPage, setItemsPerPage] = useState(3);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setItemsPerPage(3);
+      } else if (window.innerWidth >= 768) {
+        setItemsPerPage(2);
+      } else {
+        setItemsPerPage(1);
+      }
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const {
     data: communities,
@@ -181,7 +196,6 @@ const CommunityCarousel: React.FC<CommunityCarouselProps> = ({
                 </div>
               );
             })}
-
             {visibleCommunities.length < itemsPerPage &&
               Array(itemsPerPage - visibleCommunities.length)
                 .fill(0)

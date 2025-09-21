@@ -16,7 +16,7 @@ interface BookCarouselProps {
 
 const BookCarousel: React.FC<BookCarouselProps> = ({ title, books }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const itemsPerPage = 4;
+  const itemsPerPage = 3;
   const queryClient = useQueryClient();
   const { isLoggedIn } = useAuth();
 
@@ -59,7 +59,7 @@ const BookCarousel: React.FC<BookCarouselProps> = ({ title, books }) => {
           <FaChevronLeft className="w-5 h-5 text-gray-500" />
         </button>
 
-        <div className="flex overflow-x-auto snap-x snap-mandatory space-x-4 md:grid md:grid-cols-4 md:gap-x-8">
+        <div className="flex overflow-x-auto snap-x snap-mandatory space-x-4 md:grid md:grid-cols-3 md:gap-x-8">
           {visibleBooks.map((book, index) => (
             <Link
               key={book.isbn13 || index}
